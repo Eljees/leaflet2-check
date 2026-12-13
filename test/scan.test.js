@@ -165,6 +165,69 @@ test('fixture app: expected findings and a clean Leaflet 2 file', () => {
   assert.deepStrictEqual(counts, { error: 29, warning: 1, silent: 4 });
 });
 
+// file -> ['line:rule', ...] for every finding under a fixture folder.
+const byFile = (dir) => {
+  const { scanned, findings } = scanPath(path.join(__dirname, 'fixtures', dir));
+  const out = {};
+  for (const f of findings) (out[f.file] = out[f.file] || []).push(`${f.line}:${f.rule}`);
+  return { scanned, out };
+};
+
+test('react-leaflet fixture: wrapper code is quiet, Leaflet 1 code in components is reported', () => {
+  const { scanned, out } = byFile('react-app');
+  assert.strictEqual(scanned, 4);
+  // Only these files report anything, so a new false positive elsewhere fails the test.
+  assert.deepStrictEqual(Object.keys(out).sort(), [
+    'src/components/HoverLayer.tsx', 'src/components/LocateControl.jsx', 'src/icons.js',
+  ]);
+  assert.ok(!out['src/components/MapView.jsx'], 'react-leaflet JSX alone has nothing to report');
+  assert.deepStrictEqual(out['src/components/LocateControl.jsx'], [
+    '1:default-import', '5:class-extend', '17:factory-function',
+  ]);
+  assert.deepStrictEqual(out['src/icons.js'], [
+    '2:default-import',
+    '3:default-icon-images', '4:default-icon-images', '5:default-icon-images',
+    '7:nested-class-name', '7:default-icon-workaround',
+    '8:nested-class-name',
+    '14:tooltip-anchor',
+  ]);
+  assert.deepStrictEqual(out['src/components/HoverLayer.tsx'].filter((x) => x.endsWith(':ts-removed-types')), [
+    '1:ts-removed-types', '5:ts-removed-types',
+  ]);
+});
+
+test('react-leaflet fixture: mouse events in eventHandlers and useMapEvents', { todo: 'not detected yet' }, () => {
+  const { out } = byFile('react-app');
+  assert.deepStrictEqual(out['src/components/HoverLayer.tsx'], [
+    '1:ts-removed-types', '5:ts-removed-types',
+    '7:mouse-event-map', '13:mouse-event-map', '14:mouse-event-map',
+  ]);
+});
+
+test('vue-leaflet fixture: templates are quiet, script and style code is reported', () => {
+  const { scanned, out } = byFile('vue-app');
+  assert.strictEqual(scanned, 4);
+  assert.deepStrictEqual(Object.keys(out).sort(), [
+    'src/components/MapView.vue', 'src/components/locate.js', 'src/plugins/leaflet-icons.js',
+  ]);
+  assert.deepStrictEqual(out['src/components/MapView.vue'], ['26:setview-reset-boolean', '32:layers-control-section']);
+  assert.deepStrictEqual(out['src/components/locate.js'], [
+    '4:class-extend', '6:initialize-method', '7:l-util-shortcut', '11:domutil-removed',
+  ]);
+  assert.deepStrictEqual(out['src/plugins/leaflet-icons.js'], [
+    '4:nested-class-name', '4:default-icon-workaround',
+    '5:nested-class-name',
+    '6:default-icon-images', '7:default-icon-images', '8:default-icon-images',
+  ]);
+});
+
+test('vue-leaflet fixture: options and mouse events in template bindings', { todo: 'not detected yet' }, () => {
+  const { out } = byFile('vue-app');
+  assert.deepStrictEqual(out['src/components/Overlays.vue'], [
+    '2:detect-retina-native-zoom', '3:mouse-event-name', '3:mouse-event-name',
+  ]);
+});
+
 test('github format escapes and annotates', () => {
   const out = format([{ file: 'a,b.js', line: 3, column: 2, rule: 'x', severity: 'silent', message: 'm\nn', fix: 'f', url: 'u' }], { format: 'github', scanned: 1 });
   assert.match(out, /^::notice file=a%2Cb\.js,line=3,col=2,title=Leaflet 2%3A x \(silent change\)::m%0An Use: f\. u/);
