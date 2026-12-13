@@ -650,7 +650,7 @@
    "npm": "geogrid.js",
    "version": "0.1.6",
    "level": "install-failed",
-   "detail": "npm install: npm error enoent | npm error A complete log of this run can be found in: /home/runner/work/leaflet2-check/leaflet2-check/index/.cache/probe/tmpvb4w2f25/.npm/_logs/2026-12-10T19_52_29_042Z-debug-0.log"
+   "detail": "npm install: npm error enoent | npm error A complete log of this run can be found in: /home/runner/work/leaflet2-check/leaflet2-check/index/.cache/probe/tmpmi6czelp/.npm/_logs/2026-12-13T18_19_18_881Z-debug-0.log"
   },
   "dataviz/jquerystorymap": {
    "id": "dataviz/jquerystorymap",
@@ -805,7 +805,7 @@
   "edit-geometries/l-geoman": {
    "id": "edit-geometries/l-geoman",
    "npm": "@geoman-io/leaflet-geoman-free",
-   "version": "2.20.8",
+   "version": "2.20.9",
    "level": "fails",
    "detail": "TypeError: L.Class.extend is not a function",
    "esm": "ReferenceError: L is not defined",
@@ -1503,6 +1503,15 @@
    "esm": "ok",
    "global": null
   },
+  "heatmaps/leaflet-path-heat": {
+   "id": "heatmaps/leaflet-path-heat",
+   "npm": "leaflet-path-heat",
+   "version": "0.2.0",
+   "level": "loads",
+   "detail": null,
+   "esm": "ok",
+   "global": null
+  },
   "heatmaps/leaflet-smoothpolygons": {
    "id": "heatmaps/leaflet-smoothpolygons",
    "npm": "leaflet.smoothpolygons",
@@ -1744,11 +1753,11 @@
   "layer-switching-legends/leaflet-layer-tree-control": {
    "id": "layer-switching-legends/leaflet-layer-tree-control",
    "npm": "leaflet-layer-tree",
-   "version": "1.0.0",
-   "level": "fails",
-   "detail": "TypeError: L.Control.extend is not a function",
-   "esm": "ReferenceError: L is not defined",
-   "global": "TypeError: L.Control.extend is not a function"
+   "version": "2.1.0",
+   "level": "loads",
+   "detail": null,
+   "esm": "ok",
+   "global": null
   },
   "layer-switching-legends/leaflet-layertreeplugin": {
    "id": "layer-switching-legends/leaflet-layertreeplugin",

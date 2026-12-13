@@ -1591,10 +1591,10 @@
   "category": "edit-geometries",
   "npm": "@geoman-io/leaflet-geoman-free",
   "npm_status": "ok",
-  "npm_latest": "2.20.8",
-  "npm_published": "2026-11-18",
+  "npm_latest": "2.20.9",
+  "npm_published": "2026-12-10",
   "npm_dist_tags": {
-   "latest": "2.20.8"
+   "latest": "2.20.9"
   },
   "leaflet_range": "peerDependencies:^1.2.0",
   "deprecated": false
@@ -2995,6 +2995,25 @@
   "deprecated": false
  },
  {
+  "name": "leaflet-path-heat",
+  "repo": "https://github.com/karol-bujacek/leaflet-path-heat",
+  "author": "Karol Bujaček",
+  "demo": "https://karol-bujacek.github.io/leaflet-path-heat/demo/",
+  "declared_v2": true,
+  "description": "A heatmap from paths (GPS tracks, routes): the more paths pass through a place, the more visible it is. Each path counts once per place, however many points it has there. Blurred lines or a coarse pixel grid, drawn on a canvas.",
+  "id": "heatmaps/leaflet-path-heat",
+  "category": "heatmaps",
+  "npm": "leaflet-path-heat",
+  "npm_status": "ok",
+  "npm_latest": "0.2.0",
+  "npm_published": "2026-12-13",
+  "npm_dist_tags": {
+   "latest": "0.2.0"
+  },
+  "leaflet_range": "peerDependencies:^1.9.0 || ^2.0.0-beta.1",
+  "deprecated": false
+ },
+ {
   "name": "Leaflet.SmoothPolygons",
   "repo": "https://github.com/sanchezweezer/Leaflet.SmoothPolygons",
   "author": "Sanchez Weezer",
@@ -3481,18 +3500,18 @@
   "repo": "https://github.com/ignaciofagian/L.LayerTreeControl",
   "author": "Ignacio Fagian",
   "demo": "https://ignaciofagian.github.io/L.LayerTreeControl/example",
-  "declared_v2": false,
-  "description": "A leaflet plugin to group multiple types of layers in a tree structure.",
+  "declared_v2": true,
+  "description": "Groups Leaflet, WMS and ArcGIS layers in a tree, with their legends. Supports Leaflet 1.9 and 2.0, and new layer types through providers.",
   "id": "layer-switching-legends/leaflet-layer-tree-control",
   "category": "layer-switching-legends",
   "npm": "leaflet-layer-tree",
   "npm_status": "ok",
-  "npm_latest": "1.0.0",
-  "npm_published": "2022-09-30",
+  "npm_latest": "2.1.0",
+  "npm_published": "2026-12-11",
   "npm_dist_tags": {
-   "latest": "1.0.0"
+   "latest": "2.1.0"
   },
-  "leaflet_range": null,
+  "leaflet_range": "peerDependencies:^1.9.0 || ^2.0.0-beta.1",
   "deprecated": false
  },
  {

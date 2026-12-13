@@ -1,5 +1,33 @@
 [
  {
+  "date": "2026-12-13",
+  "id": "heatmaps/leaflet-path-heat",
+  "name": "leaflet-path-heat",
+  "kind": "new",
+  "from": null,
+  "to": "loads",
+  "version": "0.2.0",
+  "next_from": null,
+  "next_to": null,
+  "next_version": null,
+  "leaflet_from": "2.0.0-beta.6",
+  "leaflet": "2.0.0-beta.6"
+ },
+ {
+  "date": "2026-12-13",
+  "id": "layer-switching-legends/leaflet-layer-tree-control",
+  "name": "Leaflet.LayerTreeControl",
+  "kind": "changed",
+  "from": "fails",
+  "to": "loads",
+  "version": "2.1.0",
+  "next_from": null,
+  "next_to": null,
+  "next_version": null,
+  "leaflet_from": "2.0.0-beta.6",
+  "leaflet": "2.0.0-beta.6"
+ },
+ {
   "date": "2026-12-10",
   "id": "basemap-providers/esri-leaflet",
   "name": "Esri Leaflet",
