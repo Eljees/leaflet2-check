@@ -62,4 +62,11 @@ jobs:
           git add index/data/plugins.json index/data/probe.json index/data/events.json index/probe/package.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "index: weekly load test $(date -u +%F)"
-          git push
+          # Other pushes may land while this job runs: rebase (the fresh data wins) and retry.
+          ok=0
+          for n in 1 2 3; do
+            if git pull --rebase -X theirs -q origin main && git push; then ok=1; break; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((n * 15))
+          done
+          [ "$ok" = 1 ]
