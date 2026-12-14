@@ -1,5 +1,19 @@
 [
  {
+  "date": "2026-12-14",
+  "id": "tile-image-display/leaflet-distortablevideo",
+  "name": "Leaflet.DistortableVideo",
+  "kind": "changed",
+  "from": "fails",
+  "to": "loads",
+  "version": "1.3.0",
+  "next_from": null,
+  "next_to": null,
+  "next_version": null,
+  "leaflet_from": "2.0.0-beta.6",
+  "leaflet": "2.0.0-beta.6"
+ },
+ {
   "date": "2026-12-13",
   "id": "heatmaps/leaflet-path-heat",
   "name": "leaflet-path-heat",

@@ -7361,12 +7361,12 @@
   "category": "tile-image-display",
   "npm": "leaflet-distortable-video",
   "npm_status": "ok",
-  "npm_latest": "1.1.1",
-  "npm_published": "2026-08-08",
+  "npm_latest": "1.3.0",
+  "npm_published": "2026-12-14",
   "npm_dist_tags": {
-   "latest": "1.1.1"
+   "latest": "1.3.0"
   },
-  "leaflet_range": "peerDependencies:^1.0.0 || ^2.0.0-alpha",
+  "leaflet_range": "peerDependencies:^1.1.0 || ^2.0.0-alpha",
   "deprecated": false
  },
  {
