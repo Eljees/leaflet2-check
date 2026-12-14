@@ -65,6 +65,37 @@ test('mouse events: string and object forms, DOM listeners ignored', () => {
   assert.deepStrictEqual(ids("map.on('pointerover', fn); // leaflet"), []);
 });
 
+test('mouse events: react-leaflet eventHandlers, useMapEvents and useMapEvent', () => {
+  const at = (text) => scanText(`// leaflet\n${text}`, 'a.jsx').map((f) => `${f.line}:${f.rule}:${f.fix.split(' ')[0]}`);
+  // Each key on its own line; nested objects neither hide later keys nor add their own.
+  assert.deepStrictEqual(at('<GeoJSON eventHandlers={{\n  mouseover: (e) => e.target.setStyle({ weight: 4 }),\n  mouseout: (e) => e.target.setStyle({ mouseover: 1 }),\n}} />'), [
+    '3:mouse-event-map:pointerover:', '4:mouse-event-map:pointerout:',
+  ]);
+  // Property shorthand, method shorthand and quoted keys.
+  assert.deepStrictEqual(at("useMapEvents({ mouseover, click,\n  mousemove(e) { move(e); },\n  'mouseout': out });"), [
+    '2:mouse-event-map:pointerover:', '3:mouse-event-map:pointermove:', '4:mouse-event-map:pointerout:',
+  ]);
+  assert.deepStrictEqual(at('const eventHandlers = { mousedown: down, toString() {} };'), ['2:mouse-event-map:pointerdown:']);
+  assert.deepStrictEqual(at("useMapEvent('mousemove', fn);"), ["2:mouse-event-name:'pointermove'"]);
+  assert.deepStrictEqual(at('<Marker eventHandlers={handlers} />\nuseMapEvents({ pointerover: a });'), []);
+});
+
+test('mouse events and options in vue-leaflet template bindings', () => {
+  const vue = (template) => scanText(`<template>\n${template}\n</template>\n<script setup>\nimport { LMap } from '@vue-leaflet/vue-leaflet';\n</script>`, 'A.vue')
+    .map((f) => `${f.line}:${f.rule}:${f.fix.split(' ')[0]}`);
+  assert.deepStrictEqual(vue('<l-marker :lat-lng="p" @mouseover="a" v-on:mousedown.stop="b" @click="c" />'), [
+    '2:mouse-event-name:@pointerover', '2:mouse-event-name:@pointerdown',
+  ]);
+  // Multi-line tags report the attribute's own line.
+  assert.deepStrictEqual(vue('<l-geo-json\n  :geojson="d"\n  @mouseout="b"\n/>'), ['4:mouse-event-name:@pointerout']);
+  // DOM elements keep their mouse events; static attributes and strings inside bindings stay quiet.
+  assert.deepStrictEqual(vue('<div @mouseover="a"><l-map title="detectRetina: true" :name="\'detectRetina: true\'" /></div>'), []);
+  assert.deepStrictEqual(vue('<!-- <l-map :options="{ detectRetina: true }" @mouseover="a" /> -->'), []);
+  assert.deepStrictEqual(vue('<l-tile-layer :options="{ detectRetina: true }" />')[0], '2:detect-retina-native-zoom:check');
+  // Outside .vue files the attribute is still a string.
+  assert.deepStrictEqual(ids('<l-map :options="{ detectRetina: true }"></l-map><script>// leaflet</script>', 'a.html'), []);
+});
+
 test('nested class names map to flat names', () => {
   const f = scanText('new L.Control.Zoom(); L.CRS.Simple; L.Map.TouchZoom; L.Icon.Default; L.Projection.LonLat;', 'a.js');
   assert.deepStrictEqual(f.map((x) => x.fix), ['ZoomControl', 'SimpleCRS', 'PinchZoomHandler', 'DefaultIcon', 'LonLatProjection']);
@@ -196,7 +227,7 @@ test('react-leaflet fixture: wrapper code is quiet, Leaflet 1 code in components
   ]);
 });
 
-test('react-leaflet fixture: mouse events in eventHandlers and useMapEvents', { todo: 'not detected yet' }, () => {
+test('react-leaflet fixture: mouse events in eventHandlers and useMapEvents', () => {
   const { out } = byFile('react-app');
   assert.deepStrictEqual(out['src/components/HoverLayer.tsx'], [
     '1:ts-removed-types', '5:ts-removed-types',
@@ -204,11 +235,19 @@ test('react-leaflet fixture: mouse events in eventHandlers and useMapEvents', { 
   ]);
 });
 
+test('react-leaflet fixture: shorthand handlers in eventHandlers and useMapEvents', () => {
+  const { scanned, out } = byFile('react-events');
+  assert.strictEqual(scanned, 1);
+  assert.deepStrictEqual(out, {
+    'src/TrackLayer.jsx': ['10:mouse-event-map', '19:mouse-event-map', '19:mouse-event-map'],
+  });
+});
+
 test('vue-leaflet fixture: templates are quiet, script and style code is reported', () => {
   const { scanned, out } = byFile('vue-app');
   assert.strictEqual(scanned, 4);
   assert.deepStrictEqual(Object.keys(out).sort(), [
-    'src/components/MapView.vue', 'src/components/locate.js', 'src/plugins/leaflet-icons.js',
+    'src/components/MapView.vue', 'src/components/Overlays.vue', 'src/components/locate.js', 'src/plugins/leaflet-icons.js',
   ]);
   assert.deepStrictEqual(out['src/components/MapView.vue'], ['26:setview-reset-boolean', '32:layers-control-section']);
   assert.deepStrictEqual(out['src/components/locate.js'], [
@@ -221,7 +260,7 @@ test('vue-leaflet fixture: templates are quiet, script and style code is reporte
   ]);
 });
 
-test('vue-leaflet fixture: options and mouse events in template bindings', { todo: 'not detected yet' }, () => {
+test('vue-leaflet fixture: options and mouse events in template bindings', () => {
   const { out } = byFile('vue-app');
   assert.deepStrictEqual(out['src/components/Overlays.vue'], [
     '2:detect-retina-native-zoom', '3:mouse-event-name', '3:mouse-event-name',
