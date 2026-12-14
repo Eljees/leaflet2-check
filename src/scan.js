@@ -103,6 +103,31 @@ function ignoredLines(text, comments, starts) {
   return ignored;
 }
 
+// In a Vue SFC <template>, the value of a binding attribute (`:options="{ detectRetina: true }"`,
+// `v-bind:x`, `@event`, `v-on:x`, `v-*`, `#slot`) is JavaScript, not a string: vue-leaflet hands
+// it to Leaflet. `bare` blanks every quoted attribute, so put those values back, with their own
+// string literals still blanked. Static attributes (`url="..."`) stay blank.
+const VUE_TEMPLATE = /^<template\b[^>]*>([\s\S]*)^<\/template>/m;
+const VUE_BINDING = /\s(?::|@|#|v-[\w-]+)[^\s=>"'/]*\s*=\s*(["'])/g;
+function exposeVueBindings(clean, bare) {
+  const tpl = VUE_TEMPLATE.exec(clean);
+  if (!tpl) return bare;
+  const from = tpl.index + tpl[0].length - tpl[1].length - '</template>'.length;
+  const body = tpl[1];
+  const out = bare.split('');
+  VUE_BINDING.lastIndex = 0;
+  let m;
+  while ((m = VUE_BINDING.exec(body)) !== null) {
+    const start = m.index + m[0].length;
+    const end = body.indexOf(m[1], start);
+    if (end === -1) break;
+    const code = stripComments(body.slice(start, end), false, true);
+    for (let k = 0; k < code.length; k++) out[from + start + k] = code[k];
+    VUE_BINDING.lastIndex = end + 1;
+  }
+  return out.join('');
+}
+
 function scopesFor(file) {
   const ext = path.extname(file).toLowerCase();
   const scopes = new Set();
@@ -118,7 +143,8 @@ function scanText(text, file) {
   const isCss = CSS_EXT.has(path.extname(file).toLowerCase());
   const comments = [];
   const clean = stripComments(text, isCss, false, comments);
-  const bare = isCss ? clean : stripComments(text, false, true);
+  let bare = isCss ? clean : stripComments(text, false, true);
+  if (path.extname(file).toLowerCase() === '.vue') bare = exposeVueBindings(clean, bare);
   const starts = lineStarts(text);
   const ignored = ignoredLines(text, comments, starts);
   const lines = text.split('\n');
@@ -134,11 +160,12 @@ function scanText(text, file) {
       if (m[0].length === 0) { rule.re.lastIndex++; continue; }
       if (rule.skip && rule.skip(m)) continue;
       const items = rule.expand ? rule.expand(m) : [null];
-      const offset = m.index + (m[0].length - m[0].trimStart().length);
-      const line = lineOf(starts, offset);
-      if (rule.scope === 'code' && isGuarded(lines, line)) continue;
-      if (ignored.has(line) && (ignored.get(line) === null || ignored.get(line).has(rule.id))) continue;
       for (const item of items) {
+        // An item with its own `index` (an offset in src) is reported there, not at the match.
+        const offset = item && item.index !== undefined ? item.index : m.index + (m[0].length - m[0].trimStart().length);
+        const line = lineOf(starts, offset);
+        if (rule.scope === 'code' && isGuarded(lines, line)) continue;
+        if (ignored.has(line) && (ignored.get(line) === null || ignored.get(line).has(rule.id))) continue;
         findings.push({
           file,
           line: line + 1,

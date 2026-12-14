@@ -86,6 +86,40 @@ const MOUSE_EVENTS = {
   mouseover: 'pointerover', mouseout: 'pointerout', keypress: 'keydown',
 };
 
+// Top-level keys of the object literal whose `{` is at src[open]: `key: v`, `'key': v`, method
+// shorthand `key() {}` and property shorthand `{ key }`. Nested objects (a handler's body, its
+// options) are skipped, so `setStyle({ weight: 4 })` neither hides later keys nor adds its own.
+const OBJECT_KEY = /(['"]?)([A-Za-z_$][\w$]*)\1\s*(?:[:(]|(?=[,}]))/y;
+function objectKeys(src, open) {
+  const keys = [];
+  let depth = 0;
+  let expectKey = true;
+  for (let i = open + 1; i < src.length; i++) {
+    const c = src[i];
+    if (/\s/.test(c)) continue;
+    if (depth === 0 && expectKey) {
+      expectKey = false;
+      OBJECT_KEY.lastIndex = i;
+      const k = OBJECT_KEY.exec(src);
+      if (k) keys.push({ name: k[2], index: i });
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      let j = i + 1;
+      while (j < src.length && src[j] !== c) j += src[j] === '\\' ? 2 : 1;
+      i = j;
+    } else if (c === '{' || c === '[' || c === '(') {
+      depth++;
+    } else if (c === '}' || c === ']' || c === ')') {
+      if (depth-- === 0) break;
+    } else if (c === ',' && depth === 0) {
+      expectKey = true;
+    }
+  }
+  return keys;
+}
+
+const isMouseEvent = (name) => Object.hasOwn(MOUSE_EVENTS, name);
+
 const LEAFLET_CLASSES = 'Class|Evented|Layer|Control|Handler|Marker|Icon|DivIcon|Popup|Tooltip|DivOverlay|TileLayer|GridLayer|ImageOverlay|VideoOverlay|SVGOverlay|Path|Polyline|Polygon|Rectangle|Circle|CircleMarker|LayerGroup|FeatureGroup|GeoJSON|Renderer|Canvas|SVG|Map|LeafletMap|Draggable|Projection|CRS';
 
 const rules = [
@@ -164,17 +198,22 @@ const rules = [
   // 4. Pointer events
   {
     id: 'mouse-event-name', strings: true, severity: 'error', section: S.pointer, scope: 'code',
-    re: /\.(?:on|off|once)\s*\(\s*['"`]([^'"`]*)['"`]/g,
-    expand: (m) => m[1].split(/\s+/).filter((e) => MOUSE_EVENTS[e]),
+    // layer.on('mouseover', fn), react-leaflet useMapEvent('mousemove', fn), and vue-leaflet
+    // @mouseover / v-on:mouseover on an <l-*> component (forwarded to layer.on). DOM elements'
+    // @mouseover is a plain DOM listener and keeps working.
+    re: /(?:\.(?:on|off|once)|\buseMapEvent)\s*\(\s*['"`]([^'"`]*)['"`]|(?<=<l-[\w-]+\s[^<>]*?)(?:@|v-on:)(\w+)(?=[\s=./>])/g,
+    expand: (m) => (m[1] !== undefined ? m[1].split(/\s+/) : [m[2]]).filter(isMouseEvent),
     message: (m, ev) => `Leaflet 2 renamed the '${ev}' event; listening to it logs an error and the listener never runs.`,
-    fix: (m, ev) => `'${MOUSE_EVENTS[ev]}' (note: pointer events also fire for touch and pen)`,
+    fix: (m, ev) => `${m[2] ? '@' + MOUSE_EVENTS[ev] : `'${MOUSE_EVENTS[ev]}'`} (note: pointer events also fire for touch and pen)`,
   },
   {
     id: 'mouse-event-map', strings: true, severity: 'error', section: S.pointer, scope: 'code',
-    re: /\.(?:on|off|once)\s*\(\s*\{([^}]*)/g,
-    expand: (m) => [...m[1].matchAll(/['"]?\b(mouse(?:down|up|move|over|out)|keypress)\b['"]?\s*:/g)].map((x) => x[1]),
-    message: (m, ev) => `Leaflet 2 renamed the '${ev}' event; the listener never runs.`,
-    fix: (m, ev) => `${MOUSE_EVENTS[ev]}: ... (pointer events also fire for touch and pen)`,
+    // layer.on({...}), react-leaflet useMapEvents({...}) and eventHandlers={{...}} (both go
+    // straight to layer.on). Each key is reported on its own line.
+    re: /(?:\.(?:on|off|once)\s*\(|\buseMapEvents\s*\(|\beventHandlers\s*[=:]\s*\{?)\s*\{/g,
+    expand: (m) => objectKeys(m.input, m.index + m[0].length - 1).filter((k) => isMouseEvent(k.name)),
+    message: (m, ev) => `Leaflet 2 renamed the '${ev.name}' event; the listener never runs.`,
+    fix: (m, ev) => `${MOUSE_EVENTS[ev.name]}: ... (pointer events also fire for touch and pen)`,
   },
   {
     id: 'mouse-event-methods', severity: 'error', section: S.pointer, scope: 'code',
