@@ -135,7 +135,8 @@ th{background:#f6f6f6}.desc{color:#666;font-size:.85em}.v{color:#666;font-size:.
 .tag{font-size:.75em;border:1px solid #999;border-radius:3px;padding:0 .25rem}.warn{border-color:#c60;color:#c60}
 .err{color:#900;word-break:break-word}.next{font-size:.85em;margin-top:.2rem}.yes{color:#070}.no{color:#666}
 .anchor{margin-left:.3rem;color:#bbb;text-decoration:none}tr:target,tr.hl{background:#fffbe0}
-@media (max-width:700px){td:nth-child(2),th:nth-child(2){display:none}}
+/* phones: one card per row instead of a table wider than the screen */
+@media (max-width:700px){thead{display:none}table,tbody,tr,td{display:block}tr[hidden]{display:none}tr{border-bottom:1px solid #8886;padding:.6em 0}td,td.n,td.num{border:0;padding:.1em 0;text-align:left;overflow-wrap:anywhere}td:empty{display:none}td:nth-child(3):not(:empty)::before{content:"npm: ";font-size:85%;opacity:.7}td:nth-child(4):not(:empty)::before{content:"Declares v2: ";font-size:85%;opacity:.7}td:nth-child(5):not(:empty)::before{content:"Load test: ";font-size:85%;opacity:.7}td:nth-child(2){display:none}}
 """
 
 JS = """
@@ -177,10 +178,10 @@ Updated every Monday · Generated {_e(generated)} · <a href="feed.xml">RSS of s
 <div class="cards"><div class="card"><b>{s["total"]}</b>plugins in the list</div>{cards}
 <div class="card" title="Declares v2 in the official list but the test disagrees"><b>{s["declared_fail"]}</b>declare v2, test disagrees</div>
 <div class="card"><b>{s["fixed_in_next"]}</b>fixed in a prerelease</div></div>
-<div class="filters"><select id="f-level"><option value="">All results</option>{lv_opts}<option value="fixed-in-next">Fixed in a prerelease</option></select>
-<select id="f-cat"><option value="">All categories</option>{cat_opts}</select>
+<div class="filters"><select id="f-level" aria-label="Load test result"><option value="">All results</option>{lv_opts}<option value="fixed-in-next">Fixed in a prerelease</option></select>
+<select id="f-cat" aria-label="Category"><option value="">All categories</option>{cat_opts}</select>
 <label><input type="checkbox" id="f-mm"> Author's claim ≠ test</label>
-<input id="f-q" type="search" placeholder="Search name or npm package"> <span id="count"></span></div>
+<input id="f-q" type="search" aria-label="Search name or npm package" placeholder="Search name or npm package"> <span id="count"></span></div>
 <table><thead><tr><th>Plugin</th><th>Category</th><th>npm</th><th>Declares v2</th><th>Load test</th><th>Error</th></tr></thead>
 <tbody>
 {body}
